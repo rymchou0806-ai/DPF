@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>finale</title>
+    <style>
+      :root {
+        --bg: #240708;
+        --gold: #e6e6e6;
+        --gold-2: #e6e6e6;
+        --cell: #752c27;
+        --white-cell: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        background: linear-gradient(180deg, #380a0a 0%, #071427 100%);
+        color: #eef6ff;
+        padding: 18px;
+        display: flex;
+        justify-content: center;
+      }
+      .container {
+        max-width: 1200px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 18px;
+      }
+      .panel {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 12px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      h1 {
+        color: var(--gold);
+        margin: 4px 0 8px;
+        font-size: 20px;
+      }
+      label {
+        font-size: 13px;
+        color: #b6c6d8;
+        display: block;
+        margin-bottom: 6px;
+      }
+      input[type="text"],
+      select,
+      button {
+        font-size: 15px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+      }
+      input[type="text"],
+      select {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.02);
+        color: #eaf4ff;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn {
+        background: linear-gradient(90deg, var(--gold), #e6e6e6);
+        border: none;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        color: #071124;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: #cbd8ea;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .grid-wrap {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(13, 44px);
+        grid-template-rows: repeat(13, 44px);
+        gap: 4px;
+        background: transparent;
+        padding: 8px;
+        border-radius: 10px;
+      }
+      .cell {
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        background: var(--cell);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+        color: var(--gold);
+        text-transform: uppercase;
+      }
+      .cell.block {
+        background: #000;
+        opacity: 0.95;
+      }
+      .cell .num {
+        position: absolute;
+        top: 4px;
+        left: 6px;
+        font-size: 11px;
+        color: #ffffffcc;
+      }
+      .cell .letter {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 18px;
+        color: #071124;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: all 0.22s ease;
+      }
+      .cell.filled .letter {
+        opacity: 1;
+        transform: none;
+      }
+      .sidebar-img {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        margin-top: 8px;
+      }
+      .score {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--gold);
+      }
+      .legend {
+        color: #a8bbd3;
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      @media (max-width: 980px) {
+        .container {
+          grid-template-columns: 1fr;
+        }
+        .grid {
+          transform: scale(0.88);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="panel">
+        <h1>finale</h1>
+        <div class="controls">
+          <div>
+            <select id="wordSelect" aria-label="choisir numéro"></select>
+          </div>
+
+          <div>
+            <div class="row">
+              <input id="letterInput" placeholder="Ex: H" maxlength="1" />
+              <button id="revealBtn" class="btn">Révéler partout</button>
+              <button id="toggleAuto" class="btn ghost">Auto reveal ON</button>
+            </div>
+            <div class="legend"></div>
+          </div>
+
+          <div>
+            <div class="row">
+              <input id="wordInput" placeholder="Écris le mot (sans accent)" />
+              <button id="checkBtn" class="btn">Valider le mot</button>
+            </div>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <div>
+              <div class="legend">Score</div>
+              <div class="score" id="score">0</div>
+            </div>
+            <div style="text-align: right">
+              <button id="revealAll" class="btn ghost">Montrer tout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div>
+            <div style="color: #a8bbd3; font-size: 13px"></div>
+            <div style="font-weight: 900; font-size: 16px; color: var(--gold)">
+              Plateau final
+            </div>
+          </div>
+          <div class="legend"></div>
+        </div>
+
+        <div id="grid" class="grid" role="grid" aria-label="grille slam"></div>
+      </div>
+    </div>
+
+    <script>
+      /* Normalisation (supprime accents & chars non alphanumériques) */
+      function normalize(s) {
+        if (!s) return "";
+        return s
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^A-Z0-9]/gi, "")
+          .toUpperCase();
+      }
+
+      /* Grid size (13x13 to match image layout) */
+      const ROWS = 13,
+        COLS = 13;
+      const gridEl = document.getElementById("grid");
+      const cellEls = [];
+
+      /* Build DOM cells row-major */
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const div = document.createElement("div");
+          div.className = "cell";
+          div.dataset.r = r;
+          div.dataset.c = c;
+          const num = document.createElement("div");
+          num.className = "num";
+          const letter = document.createElement("div");
+          letter.className = "letter";
+          div.appendChild(num);
+          div.appendChild(letter);
+          gridEl.appendChild(div);
+          cellEls.push(div);
+        }
+      }
+
+      /* Words placement recreated from your image.
+   Each word: display (with accents), key (normalized), start {r,c}, dir:'H'|'V', number, qLetter, color
+   I positioned them to match the picture as closely as possible.
+*/
+      const WORDS = [
+        // 1 PARACÉTAMOL vertical starting near top, column 6 (0-based)
+        {
+          display: "PARACÉTAMOL",
+          key: normalize("PARACÉTAMOL"),
+          start: { r: 0, c: 6 },
+          dir: "V",
+          number: 1,
+          qLetter: "R",
+          color: "#FFD200",
+        },
+        // 2 ROUGEOLE vertical at far right
+        {
+          display: "ROUGEOLE",
+          key: normalize("ROUGEOLE"),
+          start: { r: 0, c: 12 },
+          dir: "V",
+          number: 2,
+          qLetter: "O",
+          color: "#FF6A47",
+        },
+        // 3 FOIE vertical (short) at column 9 around row2
+        {
+          display: "FOIE",
+          key: normalize("FOIE"),
+          start: { r: 2, c: 10 },
+          dir: "V",
+          number: 3,
+          qLetter: "B",
+          color: "#3FB7FF",
+        },
+        // 4 BÊTA-LACTAMINE horizontal across middle (row 4)
+        {
+          display: "BÊTA-LACTAMINE",
+          key: normalize("BÊTA-LACTAMINE"),
+          start: { r: 4, c: 0 },
+          dir: "H",
+          number: 4,
+          qLetter: "S",
+          color: "#9ef08a",
+        },
+        // 5 ASTHME horizontal centered row 6 roughly
+        {
+          display: "ASTHME",
+          key: normalize("ASTHME"),
+          start: { r: 6, c: 4 },
+          dir: "H",
+          number: 5,
+          qLetter: "I",
+          color: "#FF8BCC",
+        },
+        // 6 MÉTABOLISME horizontal bottom (row 10)
+        {
+          display: "MÉTABOLISME",
+          key: normalize("MÉTABOLISME"),
+          start: { r: 9, c: 1 },
+          dir: "H",
+          number: 6,
+          qLetter: "M",
+          color: "#FFB76B",
+        },
+      ];
+
+      /* Build index map and check collisions */
+      const map = new Array(ROWS * COLS).fill(null);
+      function rcToIdx(r, c) {
+        return r * COLS + c;
+      }
+
+      /* place words and fill num + indices */
+      WORDS.forEach((w, i) => {
+        w.key = normalize(w.display);
+        w.indices = [];
+        let r = w.start.r,
+          c = w.start.c;
+        for (let j = 0; j < w.key.length; j++) {
+          if (r < 0 || r >= ROWS || c < 0 || c >= COLS) {
+            console.warn("débordement", w.display, r, c);
+            break;
+          }
+          const idx = rcToIdx(r, c);
+          w.indices.push(idx);
+          if (!map[idx]) map[idx] = { char: w.key[j], words: [] };
+          else {
+            // allow cross if same char
+            if (map[idx].char !== w.key[j]) {
+              console.warn(
+                "conflit:",
+                w.display,
+                "pos",
+                r,
+                c,
+                "attendu",
+                w.key[j],
+                "existant",
+                map[idx].char
+              );
+            }
+          }
+          map[idx].words.push({ wordIdx: i, pos: j });
+          if (w.dir === "H") c++;
+          else r++;
+        }
+      });
+
+      /* Mark cells that are not used as black/blocked */
+      for (let i = 0; i < cellEls.length; i++) {
+        const el = cellEls[i];
+        if (!map[i]) {
+          el.classList.add("block");
+          el.querySelector(".num").textContent = "";
+        } else {
+          el.querySelector(".num").textContent = "";
+        }
+      }
+
+      /* put numbers on first letter of each word */
+      WORDS.forEach((w) => {
+        const firstIdx = w.indices[0];
+        const el = cellEls[firstIdx];
+        el.querySelector(".num").textContent = w.number;
+      });
+
+      /* Reveal helpers */
+      function revealLetterEverywhere(letter) {
+        const ch = normalize(letter).slice(0, 1);
+        if (!ch) return 0;
+        let added = 0;
+        WORDS.forEach((w) => {
+          for (let i = 0; i < w.key.length; i++) {
+            if (w.key[i] === ch) {
+              const idx = w.indices[i];
+              const cell = cellEls[idx];
+              const span = cell.querySelector(".letter");
+              if (span.textContent === "") {
+                span.textContent = w.key[i];
+                cell.classList.add("filled");
+                cell.style.background = w.color;
+                added++;
+              }
+            }
+          }
+        });
+        return added;
+      }
+      function revealQuestionLetterFor(wordIdx) {
+        const w = WORDS[wordIdx];
+        const ch = normalize(w.qLetter).slice(0, 1);
+        let added = 0;
+        for (let i = 0; i < w.key.length; i++) {
+          if (w.key[i] === ch) {
+            const idx = w.indices[i];
+            const cell = cellEls[idx];
+            const span = cell.querySelector(".letter");
+            if (span.textContent === "") {
+              span.textContent = ch;
+              cell.classList.add("filled");
+              cell.style.background = w.color;
+              added++;
+            }
+          }
+        }
+        return added;
+      }
+      function revealFullWord(wordIdx) {
+        const w = WORDS[wordIdx];
+        let added = 0;
+        for (let i = 0; i < w.key.length; i++) {
+          const idx = w.indices[i];
+          const cell = cellEls[idx];
+          const span = cell.querySelector(".letter");
+          if (span.textContent === "") {
+            span.textContent = w.key[i];
+            cell.classList.add("filled");
+            cell.style.background = w.color;
+            added++;
+          }
+        }
+        return added;
+      }
+      function userAnswerMatches(wordIdx, userRaw) {
+        const user = normalize(userRaw);
+        return user === WORDS[wordIdx].key;
+      }
+
+      /* UI wiring */
+      const selectEl = document.getElementById("wordSelect");
+      const letterInput = document.getElementById("letterInput");
+      const wordInput = document.getElementById("wordInput");
+      const revealBtn = document.getElementById("revealBtn");
+      const toggleAuto = document.getElementById("toggleAuto");
+      const checkBtn = document.getElementById("checkBtn");
+      const revealAllBtn = document.getElementById("revealAll");
+      const scoreEl = document.getElementById("score");
+
+      let score = 0;
+      let autoReveal = true;
+
+      /* fill select with numbers only */
+      WORDS.forEach((w, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = String(w.number);
+        selectEl.appendChild(opt);
+      });
+
+      /* on select change -> reveal question letter if auto */
+      selectEl.addEventListener("change", () => {
+        const idx = parseInt(selectEl.value);
+        if (autoReveal) {
+          const added = revealQuestionLetterFor(idx);
+          if (added) {
+            score += added;
+            updateScore();
+          }
+        }
+      });
+      /* toggle auto */
+      toggleAuto.addEventListener("click", () => {
+        autoReveal = !autoReveal;
+        toggleAuto.textContent = autoReveal
+          ? "Auto reveal ON"
+          : "Auto reveal OFF";
+      });
+      /* manual reveal typed letter across whole grid */
+      revealBtn.addEventListener("click", () => {
+        const ch = letterInput.value.trim();
+        if (!ch) return;
+        const added = revealLetterEverywhere(ch);
+        if (added) {
+          score += added;
+          updateScore();
+        }
+        letterInput.value = "";
+        letterInput.focus();
+      });
+      /* check word spelling */
+      checkBtn.addEventListener("click", () => {
+        const idx = parseInt(selectEl.value);
+        const user = wordInput.value.trim();
+        if (!user) return;
+        if (userAnswerMatches(idx, user)) {
+          const added = revealFullWord(idx);
+          if (added) {
+            score += added;
+            updateScore();
+          }
+          alert("✅ Mot correct !");
+        } else {
+          alert("❌ Mot incorrect !");
+        }
+        wordInput.value = "";
+        wordInput.focus();
+
+        // finished?
+        const allDone = WORDS.every((w) =>
+          w.key.split("").every((ch, i) => {
+            const idx = w.indices[i];
+            const span = cellEls[idx].querySelector(".letter");
+            return span && span.textContent === w.key[i];
+          })
+        );
+        if (allDone)
+          setTimeout(
+            () => alert("🎉 Bravo — tous les mots sont complétés !"),
+            200
+          );
+      });
+      /* reveal all (debug/finish) */
+      revealAllBtn.addEventListener("click", () => {
+        let added = 0;
+        WORDS.forEach((w, i) => (added += revealFullWord(i)));
+        if (added) {
+          score += added;
+          updateScore();
+        }
+      });
+
+      /* update UI score */
+      function updateScore() {
+        scoreEl.textContent = String(score);
+      }
+
+      /* initial: set select 0 and reveal its question letter */
+      selectEl.value = "0";
+      const initialAdded = revealQuestionLetterFor(0);
+      if (initialAdded) score += initialAdded;
+      updateScore();
+    </script>
+  </body>
+</html>
